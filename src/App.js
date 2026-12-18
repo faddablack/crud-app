@@ -13,7 +13,21 @@ import {
 } from "./database";
 import TodoStats from './components/TodoStats';
 import { Button, TextField } from "@mui/material";
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
+import Modal from '@mui/material/Modal';
 
+const style = {
+  position: 'absolute',
+  top: '50%',
+  left: '50%',
+  transform: 'translate(-50%, -50%)',
+  width: 400,
+  bgcolor: 'background.paper',
+  border: '2px solid #000',
+  boxShadow: 24,
+  p: 4,
+};
 
 export default function App() {
   const [db, setDb] = useState(null);
@@ -26,6 +40,8 @@ export default function App() {
   const [open, setOpen] = useState(false);
   const [id, setId] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isOpen, setModalOpen] = useState(false);
+  const [isClose, setModalClose] = useState(true);
   const [view, setView] = useState('dashboard'); // 'dashboard' | 'pending' | 'completed'
 
   useEffect(() => {
@@ -93,6 +109,11 @@ export default function App() {
     setView('dashboard');
   }
 
+  function handleAddClick(){
+   setModalOpen(true);
+
+  }
+
   if (loading) {
     return <div className="App">Loading…</div>;
   }
@@ -144,10 +165,34 @@ export default function App() {
                   value={todo}
                   onChange={handleInputChange}
                 />
-                <Button variant="text" type="submit">Add</Button>
+                <Button variant="text" onClick={() => handleAddClick()} type="submit">Add</Button>
+               {/* 
+               //this is the old implememntation
+               <Button variant="text" type="submit">Add</Button>*/}
               </form>
             )
           )}
+
+          <>
+          <Modal
+          open={isOpen}
+          onClose={() => setModalOpen(false)}
+          aria-labelledby="modal-modal-title"
+          aria-describedby="modal-modal-description"
+          >
+          <Box sx={style}>
+              <Typography id="modal-modal-title" variant="h6" component="h2">
+              {!isEditing ?  'Add Task' : 'Update Task'}
+              </Typography>
+              <Typography id="modal-modal-description" sx={{ mt: 2 }}>
+              <ol>
+                <li>Place task Add Form here</li>
+                <li>Add date picker for the task deadline/to be completed date here</li>
+                </ol>
+              </Typography>
+          </Box>
+          </Modal>
+          </>
 
           <ul className="todo-list">
             {visibleTodos.length === 0 ? (
