@@ -10,29 +10,54 @@ function formatTimestamp(value) {
   });
 }
 
+function formatDeadline(dateStr) {
+  if (!dateStr) return null;
+  const parts = dateStr.split("-").map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return dateStr;
+  const [year, month, day] = parts;
+  const date = new Date(year, month - 1, day);
+  return date.toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
 export default function TodoItem({
   todo,
   onEditClick,
   onDeleteClick,
-  onToggleDone
+  onToggleDone,
 }) {
   const wasEdited =
     todo.updated_at && todo.updated_at !== todo.created_at;
+  const formattedDeadline = formatDeadline(todo.deadline);
 
   return (
     <li>
       <Card variant="outlined" sx={{ maxWidth: 360, p: 1.5 }}>
         <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1 }}>
           <Checkbox checked={!!todo.done} onChange={() => onToggleDone(todo.id)} />
-          <span
-            style={{
-              textDecoration: todo.done ? "line-through" : "none",
-              flex: 1,
-              paddingTop: "2px",
-            }}
-          >
-            {todo.text}
-          </span>
+          <Box sx={{ flex: 1, textAlign: "left", paddingTop: "2px" }}>
+            <div
+              style={{
+                textDecoration: todo.done ? "line-through" : "none",
+              }}
+            >
+              {todo.text}
+            </div>
+            {formattedDeadline && (
+              <div
+                style={{
+                  fontSize: "12px",
+                  marginTop: "4px",
+                  opacity: 0.85,
+                }}
+              >
+                Due: {formattedDeadline}
+              </div>
+            )}
+          </Box>
 
           <Box
             sx={{
@@ -72,7 +97,13 @@ export default function TodoItem({
           <Button size="small" variant="outlined" onClick={() => onEditClick(todo)}>
             Edit
           </Button>
-          <Button size="small" variant="outlined" color="error" onClick={() => onDeleteClick(todo.id)} sx={{ ml: 1 }}>
+          <Button
+            size="small"
+            variant="outlined"
+            color="error"
+            onClick={() => onDeleteClick(todo.id)}
+            sx={{ ml: 1 }}
+          >
             Delete
           </Button>
         </Box>
